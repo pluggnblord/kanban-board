@@ -1,4 +1,3 @@
-// src/components/TaskCard/TaskCard.jsx
 import React, { useState } from 'react';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
@@ -52,7 +51,6 @@ const TaskCard = ({ task, columnId, onDelete, onUpdate, onClick }) => {
   };
 
   const handleCardClick = (e) => {
-    // Не открываем модальное окно если перетаскиваем
     if (!isDragging) {
       onClick();
     }
@@ -98,12 +96,12 @@ const TaskCard = ({ task, columnId, onDelete, onUpdate, onClick }) => {
             )}
             {task.assignee && (
               <div className={styles.assignee}>
-                👤 Назначено
+                 Назначено
               </div>
             )}
             {task.comments.length > 0 && (
               <div className={styles.commentCount}>
-                💬 {task.comments.length}
+                 {task.comments.length}
               </div>
             )}
           </>
@@ -121,7 +119,7 @@ const TaskCard = ({ task, columnId, onDelete, onUpdate, onClick }) => {
           }}
           title="Удалить"
         >
-          ✕
+          X
         </button>
       </div>
     </div>

@@ -1,4 +1,3 @@
-// src/components/Column/Column.jsx
 import React, { useState } from 'react';
 import { useDroppable } from '@dnd-kit/core';
 import {
@@ -19,7 +18,7 @@ const Column = ({
   onDeleteTask,
   onUpdateTask,
   onTaskClick,
-  onUpdateWipLimit  // Добавляем новый пропс
+  onUpdateWipLimit  
 }) => {
   const [showWipModal, setShowWipModal] = useState(false);
   
@@ -33,7 +32,6 @@ const Column = ({
 
   const taskIds = tasks.map(task => task.id);
 
-  // Функция для отображения WIP лимита
   const formatWipLimit = (limit) => {
     if (limit === Infinity || limit === null || limit === undefined) {
       return '∞';
@@ -58,13 +56,13 @@ const Column = ({
           onClick={() => setShowWipModal(true)}
           title="Настроить WIP лимит"
         >
-          ⚙️
+          Настроить
         </button>
       </div>
 
       {isOverLimit && (
         <div className={styles.limitWarning}>
-          ⚠️ Превышен WIP лимит!
+           Превышен WIP лимит!
         </div>
       )}
 
@@ -94,7 +92,7 @@ const Column = ({
         <WipLimitModal
           columnId={column.id}
           currentLimit={wipLimit}
-          onUpdate={onUpdateWipLimit}  // Используем переданную функцию
+          onUpdate={onUpdateWipLimit}  
           onClose={() => setShowWipModal(false)}
         />
       )}

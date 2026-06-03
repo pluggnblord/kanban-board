@@ -1,4 +1,3 @@
-// src/components/WipLimitModal/WipLimitModal.jsx
 import React, { useState } from 'react';
 import styles from './WipLimitModal.module.css';
 
@@ -10,7 +9,6 @@ const WipLimitModal = ({ columnId, currentLimit, onUpdate, onClose }) => {
   const handleSubmit = (e) => {
     e.preventDefault();
     
-    // Если поле пустое - безлимитно, если число - устанавливаем лимит
     if (limit === '' || limit === null) {
       onUpdate(columnId, Infinity);
     } else {

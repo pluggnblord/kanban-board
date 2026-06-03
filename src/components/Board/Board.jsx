@@ -1,4 +1,4 @@
-// src/components/Board/Board.jsx
+
 import React, { useState } from 'react';
 import {
   DndContext,
@@ -40,7 +40,7 @@ const Board = ({
   const sensors = useSensors(
     useSensor(PointerSensor, {
       activationConstraint: {
-        distance: 5, // Уменьшил дистанцию для лучшей отзывчивости
+        distance: 5, 
       },
     }),
     useSensor(KeyboardSensor, {
@@ -52,7 +52,6 @@ const Board = ({
     const { active } = event;
     const taskId = active.id;
     
-    // Ищем задачу во всех колонках
     for (const [columnId, columnTasks] of Object.entries(tasks)) {
       const task = columnTasks.find(t => t.id === taskId);
       if (task) {
@@ -70,12 +69,10 @@ const Board = ({
     const activeId = active.id;
     const overId = over.id;
     
-    // Находим колонки
     const activeColumnId = findColumnOfTask(activeId);
     const overColumnId = findColumnOfTask(overId) || overId;
     
     if (activeColumnId !== overColumnId) {
-      // Перемещаем задачу в другую колонку
       moveTask(activeId, activeColumnId, overColumnId);
     }
   };
@@ -101,15 +98,12 @@ const Board = ({
     const activeColumnId = findColumnOfTask(activeId);
     const overColumnId = findColumnOfTask(overId) || overId;
     
-    // Проверяем WIP лимит только если задача перемещается в другую колонку
     if (activeColumnId !== overColumnId && isOverWipLimit(overColumnId)) {
       alert('Нельзя переместить задачу: превышен WIP лимит колонки');
-      // Возвращаем задачу обратно (отменяем перемещение из handleDragOver)
       moveTask(activeId, overColumnId, activeColumnId);
       return;
     }
     
-    // Если задача в той же колонке, меняем порядок
     if (activeColumnId === overColumnId) {
       const columnTasks = tasks[activeColumnId];
       const oldIndex = columnTasks.findIndex(t => t.id === activeId);
@@ -117,18 +111,15 @@ const Board = ({
       
       if (oldIndex !== -1 && newIndex !== -1 && oldIndex !== newIndex) {
         const newTasks = arrayMove(columnTasks, oldIndex, newIndex);
-        // Обновляем задачи в колонке
         reorderTasks(activeColumnId, newTasks);
       }
     }
   };
 
   const updateTaskOrder = (columnId, newTasks) => {
-    // Это нужно добавить в useBoard хук
-    // Временно сделаем через updateTask
-    // Позже добавим эту функцию в хук
+  
     const { setTasks } = require('../../hooks/useBoard');
-    // Но лучше добавить функцию reorderTasks в useBoard
+  
   };
 
   const handleTaskClick = (task, columnId) => {

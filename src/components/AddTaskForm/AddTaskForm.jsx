@@ -28,7 +28,7 @@ const AddTaskForm = ({ onAdd }) => {
         className={styles.addButton}
         onClick={() => setIsOpen(true)}
       >
-        + Добавить задачу
+         Добавить задачу
       </button>
     );
   }

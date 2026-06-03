@@ -96,7 +96,7 @@ const updateWipLimit = useCallback((columnId, limit) => {
       ? Infinity 
       : Math.max(0, parseInt(limit) || Infinity);
     
-    console.log('Updating WIP limit:', columnId, newLimit); // Для отладки
+    console.log('Updating WIP limit:', columnId, newLimit);
     
     return {
       ...prev,
@@ -123,9 +123,7 @@ const updateWipLimit = useCallback((columnId, limit) => {
     return tasks[columnId].length >= limit;
   }, [tasks, wipLimits]);
 
-  // В src/hooks/useBoard.js добавьте после moveTask:
 
-// Переупорядочивание задач внутри колонки
 const reorderTasks = useCallback((columnId, newTasks) => {
   setTasks(prev => ({
     ...prev,
