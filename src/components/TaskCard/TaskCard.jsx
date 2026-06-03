@@ -1,9 +1,10 @@
+// src/components/TaskCard/TaskCard.jsx
 import React, { useState } from 'react';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import styles from './TaskCard.module.css';
 
-const TaskCard = ({ task, onDelete, onUpdate, onClick }) => {
+const TaskCard = ({ task, columnId, onDelete, onUpdate, onClick }) => {
   const [isEditing, setIsEditing] = useState(false);
   const [editTitle, setEditTitle] = useState(task.title);
 
@@ -13,13 +14,21 @@ const TaskCard = ({ task, onDelete, onUpdate, onClick }) => {
     setNodeRef,
     transform,
     transition,
-    isDragging
-  } = useSortable({ id: task.id });
+    isDragging,
+  } = useSortable({ 
+    id: task.id,
+    data: {
+      type: 'task',
+      task,
+      columnId
+    }
+  });
 
   const style = {
     transform: CSS.Transform.toString(transform),
     transition,
     opacity: isDragging ? 0.5 : 1,
+    zIndex: isDragging ? 999 : 'auto',
   };
 
   const handleDoubleClick = () => {
@@ -42,14 +51,25 @@ const TaskCard = ({ task, onDelete, onUpdate, onClick }) => {
     }
   };
 
+  const handleCardClick = (e) => {
+    // Не открываем модальное окно если перетаскиваем
+    if (!isDragging) {
+      onClick();
+    }
+  };
+
   return (
     <div
       ref={setNodeRef}
       style={style}
       className={styles.card}
-      onClick={onClick}
+      onClick={handleCardClick}
     >
-      <div className={styles.dragHandle} {...attributes} {...listeners}>
+      <div 
+        className={styles.dragHandle} 
+        {...attributes} 
+        {...listeners}
+      >
         ⠿
       </div>
       
@@ -95,7 +115,9 @@ const TaskCard = ({ task, onDelete, onUpdate, onClick }) => {
           className={styles.deleteButton}
           onClick={(e) => {
             e.stopPropagation();
-            onDelete(task.id);
+            if (window.confirm('Удалить задачу?')) {
+              onDelete();
+            }
           }}
           title="Удалить"
         >

@@ -1,3 +1,4 @@
+// src/components/Board/Board.jsx
 import React, { useState } from 'react';
 import {
   DndContext,
@@ -10,6 +11,7 @@ import {
 } from '@dnd-kit/core';
 import {
   sortableKeyboardCoordinates,
+  arrayMove,
 } from '@dnd-kit/sortable';
 import Column from '../Column/Column';
 import TaskModal from '../TaskModal/TaskModal';
@@ -27,7 +29,9 @@ const Board = ({
   updateTask,
   assignUser,
   addComment,
-  moveTask
+  moveTask,
+  reorderTasks,
+  updateWipLimit,
 }) => {
   const [selectedTask, setSelectedTask] = useState(null);
   const [selectedColumn, setSelectedColumn] = useState(null);
@@ -36,7 +40,7 @@ const Board = ({
   const sensors = useSensors(
     useSensor(PointerSensor, {
       activationConstraint: {
-        distance: 8,
+        distance: 5, // Уменьшил дистанцию для лучшей отзывчивости
       },
     }),
     useSensor(KeyboardSensor, {
@@ -48,13 +52,41 @@ const Board = ({
     const { active } = event;
     const taskId = active.id;
     
+    // Ищем задачу во всех колонках
     for (const [columnId, columnTasks] of Object.entries(tasks)) {
       const task = columnTasks.find(t => t.id === taskId);
       if (task) {
-        setActiveTask(task);
+        setActiveTask({ ...task, sourceColumnId: columnId });
         break;
       }
     }
+  };
+
+  const handleDragOver = (event) => {
+    const { active, over } = event;
+    
+    if (!over) return;
+    
+    const activeId = active.id;
+    const overId = over.id;
+    
+    // Находим колонки
+    const activeColumnId = findColumnOfTask(activeId);
+    const overColumnId = findColumnOfTask(overId) || overId;
+    
+    if (activeColumnId !== overColumnId) {
+      // Перемещаем задачу в другую колонку
+      moveTask(activeId, activeColumnId, overColumnId);
+    }
+  };
+
+  const findColumnOfTask = (taskId) => {
+    for (const [columnId, columnTasks] of Object.entries(tasks)) {
+      if (columnTasks.some(task => task.id === taskId)) {
+        return columnId;
+      }
+    }
+    return null;
   };
 
   const handleDragEnd = (event) => {
@@ -63,24 +95,40 @@ const Board = ({
 
     if (!over) return;
 
-    const taskId = active.id;
-    const targetColumnId = over.id;
-
-    // Проверяем, не превышен ли лимит
-    if (isOverWipLimit(targetColumnId)) {
+    const activeId = active.id;
+    const overId = over.id;
+    
+    const activeColumnId = findColumnOfTask(activeId);
+    const overColumnId = findColumnOfTask(overId) || overId;
+    
+    // Проверяем WIP лимит только если задача перемещается в другую колонку
+    if (activeColumnId !== overColumnId && isOverWipLimit(overColumnId)) {
       alert('Нельзя переместить задачу: превышен WIP лимит колонки');
+      // Возвращаем задачу обратно (отменяем перемещение из handleDragOver)
+      moveTask(activeId, overColumnId, activeColumnId);
       return;
     }
-
-    // Находим исходную колонку
-    for (const [sourceColumnId, columnTasks] of Object.entries(tasks)) {
-      if (columnTasks.find(t => t.id === taskId)) {
-        if (sourceColumnId !== targetColumnId) {
-          moveTask(taskId, sourceColumnId, targetColumnId);
-        }
-        break;
+    
+    // Если задача в той же колонке, меняем порядок
+    if (activeColumnId === overColumnId) {
+      const columnTasks = tasks[activeColumnId];
+      const oldIndex = columnTasks.findIndex(t => t.id === activeId);
+      const newIndex = columnTasks.findIndex(t => t.id === overId);
+      
+      if (oldIndex !== -1 && newIndex !== -1 && oldIndex !== newIndex) {
+        const newTasks = arrayMove(columnTasks, oldIndex, newIndex);
+        // Обновляем задачи в колонке
+        reorderTasks(activeColumnId, newTasks);
       }
     }
+  };
+
+  const updateTaskOrder = (columnId, newTasks) => {
+    // Это нужно добавить в useBoard хук
+    // Временно сделаем через updateTask
+    // Позже добавим эту функцию в хук
+    const { setTasks } = require('../../hooks/useBoard');
+    // Но лучше добавить функцию reorderTasks в useBoard
   };
 
   const handleTaskClick = (task, columnId) => {
@@ -113,7 +161,6 @@ const Board = ({
   const handleAddComment = (commentText, userName) => {
     if (selectedTask && selectedColumn) {
       addComment(selectedTask.id, selectedColumn, commentText, userName);
-      // Обновляем локальное состояние задачи в модальном окне
       const newComment = {
         id: `comment_${Date.now()}`,
         text: commentText,
@@ -133,6 +180,7 @@ const Board = ({
         sensors={sensors}
         collisionDetection={closestCorners}
         onDragStart={handleDragStart}
+        onDragOver={handleDragOver}
         onDragEnd={handleDragEnd}
       >
         <div className={styles.board}>
@@ -149,6 +197,7 @@ const Board = ({
                 onDeleteTask={(taskId) => deleteTask(taskId, column.id)}
                 onUpdateTask={(taskId, updates) => updateTask(taskId, column.id, updates)}
                 onTaskClick={handleTaskClick}
+                onUpdateWipLimit={updateWipLimit}
               />
             );
           })}

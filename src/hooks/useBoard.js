@@ -90,12 +90,20 @@ export const useBoard = () => {
     }));
   }, [setTasks]);
 
-  const updateWipLimit = useCallback((columnId, limit) => {
-    setWipLimits(prev => ({
+const updateWipLimit = useCallback((columnId, limit) => {
+  setWipLimits(prev => {
+    const newLimit = limit === '' || limit === null || limit === undefined 
+      ? Infinity 
+      : Math.max(0, parseInt(limit) || Infinity);
+    
+    console.log('Updating WIP limit:', columnId, newLimit); // Для отладки
+    
+    return {
       ...prev,
-      [columnId]: limit === '' ? Infinity : Math.max(0, parseInt(limit) || 0)
-    }));
-  }, [setWipLimits]);
+      [columnId]: newLimit
+    };
+  });
+}, [setWipLimits]);
 
   const getFilteredTasks = useCallback((columnId) => {
     if (!searchQuery.trim()) {
@@ -115,6 +123,17 @@ export const useBoard = () => {
     return tasks[columnId].length >= limit;
   }, [tasks, wipLimits]);
 
+  // В src/hooks/useBoard.js добавьте после moveTask:
+
+// Переупорядочивание задач внутри колонки
+const reorderTasks = useCallback((columnId, newTasks) => {
+  setTasks(prev => ({
+    ...prev,
+    [columnId]: newTasks
+  }));
+}, [setTasks]);
+
+
   return {
     tasks,
     wipLimits,
@@ -130,6 +149,7 @@ export const useBoard = () => {
     addComment,
     updateWipLimit,
     getFilteredTasks,
-    isOverWipLimit
+    isOverWipLimit,
+    reorderTasks,
   };
 };

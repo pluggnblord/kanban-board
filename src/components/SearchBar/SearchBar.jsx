@@ -16,7 +16,7 @@ const SearchBar = ({ value, onChange }) => {
           className={styles.clearButton}
           onClick={() => onChange('')}
         >
-          ✕
+          X
         </button>
       )}
     </div>

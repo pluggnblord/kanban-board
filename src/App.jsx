@@ -19,7 +19,8 @@ function App() {
     addComment,
     updateWipLimit,
     getFilteredTasks,
-    isOverWipLimit
+    isOverWipLimit,
+    reorderTasks,
   } = useBoard();
 
   return (
@@ -42,6 +43,8 @@ function App() {
         assignUser={assignUser}
         addComment={addComment}
         moveTask={moveTask}
+        reorderTasks={reorderTasks}
+        updateWipLimit={updateWipLimit}
       />
     </div>
   );

@@ -80,7 +80,7 @@ const TaskModal = ({
               {task.title}
             </h2>
           )}
-          <button className={styles.closeButton} onClick={onClose}>✕</button>
+          <button className={styles.closeButton} onClick={onClose}>X</button>
         </div>
 
         <div className={styles.content}>

@@ -1,3 +1,4 @@
+// src/components/Column/Column.jsx
 import React, { useState } from 'react';
 import { useDroppable } from '@dnd-kit/core';
 import {
@@ -17,15 +18,28 @@ const Column = ({
   onAddTask,
   onDeleteTask,
   onUpdateTask,
-  onTaskClick
+  onTaskClick,
+  onUpdateWipLimit  // Добавляем новый пропс
 }) => {
   const [showWipModal, setShowWipModal] = useState(false);
   
   const { setNodeRef, isOver } = useDroppable({
     id: column.id,
+    data: {
+      type: 'column',
+      columnId: column.id
+    }
   });
 
   const taskIds = tasks.map(task => task.id);
+
+  // Функция для отображения WIP лимита
+  const formatWipLimit = (limit) => {
+    if (limit === Infinity || limit === null || limit === undefined) {
+      return '∞';
+    }
+    return limit;
+  };
 
   return (
     <div
@@ -36,7 +50,7 @@ const Column = ({
         <h2 className={styles.title}>
           {column.title}
           <span className={styles.taskCount}>
-            ({tasks.length}{wipLimit !== Infinity ? `/${wipLimit}` : ''})
+            ({tasks.length}/{formatWipLimit(wipLimit)})
           </span>
         </h2>
         <button
@@ -55,12 +69,16 @@ const Column = ({
       )}
 
       <div className={styles.taskList}>
-        <SortableContext items={taskIds} strategy={verticalListSortingStrategy}>
+        <SortableContext 
+          items={taskIds} 
+          strategy={verticalListSortingStrategy}
+        >
           {tasks.map(task => (
             <TaskCard
               key={task.id}
               task={task}
-              onDelete={onDeleteTask}
+              columnId={column.id}
+              onDelete={() => onDeleteTask(task.id)}
               onUpdate={(updates) => onUpdateTask(task.id, updates)}
               onClick={() => onTaskClick(task, column.id)}
             />
@@ -69,16 +87,14 @@ const Column = ({
       </div>
 
       {column.id === 'backlog' && !isOverLimit && (
-        <AddTaskForm onAdd={(title, description) => onAddTask(title, description)} />
+        <AddTaskForm onAdd={onAddTask} />
       )}
 
       {showWipModal && (
         <WipLimitModal
           columnId={column.id}
           currentLimit={wipLimit}
-          onUpdate={(colId, limit) => {
-            // Будет обработано в родительском компоненте
-          }}
+          onUpdate={onUpdateWipLimit}  // Используем переданную функцию
           onClose={() => setShowWipModal(false)}
         />
       )}
